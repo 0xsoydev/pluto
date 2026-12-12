@@ -1,0 +1,257 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-haze: #dce6ef;
+  --color-space: #0f1220;
+  --color-ink: #1b1f2a;
+  --color-tholin: #7a3b2e;
+  --color-heart: #cdb08a;
+  --color-charon: #8c93a3;
+  --font-sans: var(--font-schibsted), system-ui, sans-serif;
+  --font-serif: var(--font-literata), Georgia, serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+}
+
+@theme inline {
+  --color-page: var(--page);
+  --color-text: var(--text);
+  --color-soft: var(--soft);
+  --color-accent: var(--accent);
+  --color-line: var(--line);
+  --color-raised: var(--raised);
+}
+
+:root {
+  --page: var(--color-haze);
+  --text: var(--color-ink);
+  --soft: #4f5768;
+  --accent: var(--color-tholin);
+  --line: rgb(27 31 42 / 0.14);
+  --raised: #eef3f7;
+  color-scheme: light;
+}
+
+.dark {
+  --page: var(--color-space);
+  --text: #e6e9f0;
+  --soft: var(--color-charon);
+  --accent: var(--color-heart);
+  --line: rgb(230 233 240 / 0.12);
+  --raised: #171b2e;
+  color-scheme: dark;
+}
+
+@layer base {
+  body {
+    background: var(--page);
+    color: var(--text);
+    font-family: var(--font-sans);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .stream {
+    display: block !important;
+    contain: paint !important;
+    position: relative !important;
+    z-index: 0 !important;
+  }
+}
+
+@layer components {
+  .field {
+    width: 100%;
+    border: 1px solid var(--line);
+    background: var(--raised);
+    border-radius: 10px;
+    padding: 0.625rem 0.75rem;
+    font: inherit;
+    color: inherit;
+  }
+
+  .field:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+
+  .label {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 600;
+    margin-bottom: 0.375rem;
+  }
+
+  .hint {
+    font-size: 0.8125rem;
+    color: var(--soft);
+    margin-top: 0.375rem;
+  }
+
+  .stream {
+    min-height: 100dvh;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font);
+  }
+
+  .stream .wrap {
+    max-width: var(--width);
+    margin-inline: auto;
+    padding: 4rem 1.25rem 8rem;
+  }
+
+  .stream .stream-head h1 {
+    font-size: clamp(2rem, 6vw, 3.25rem);
+    line-height: 1.05;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .stream .stream-head p {
+    color: var(--muted);
+    margin-top: 0.75rem;
+    max-width: 60ch;
+  }
+
+  .stream .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1.5rem;
+    font-size: 0.875rem;
+  }
+
+  .stream .tags a {
+    color: var(--muted);
+  }
+
+  .stream .tags a[aria-current] {
+    color: var(--accent);
+    text-decoration: underline;
+  }
+
+  .stream .drops {
+    margin-top: 3rem;
+    display: grid;
+    gap: 2.5rem;
+  }
+
+  .stream[data-layout="cards"] .drops {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+    gap: 1rem;
+    align-items: start;
+  }
+
+  .stream[data-layout="cards"] .drop {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 1.25rem;
+  }
+
+  .stream .drop time,
+  .stream .drop .meta {
+    display: block;
+    font-size: 0.8125rem;
+    color: var(--muted);
+  }
+
+  .stream .drop .meta a {
+    color: inherit;
+  }
+
+  .stream .more {
+    display: inline-block;
+    margin-top: 3rem;
+    color: var(--accent);
+  }
+
+  .prose {
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+  }
+
+  .prose > * + * {
+    margin-top: 0.85em;
+  }
+
+  .prose a {
+    color: var(--accent, currentColor);
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
+
+  .prose h1,
+  .prose h2,
+  .prose h3 {
+    font-weight: 600;
+    line-height: 1.25;
+  }
+
+  .prose h1 {
+    font-size: 1.5em;
+  }
+
+  .prose h2 {
+    font-size: 1.25em;
+  }
+
+  .prose ul {
+    list-style: disc;
+    padding-left: 1.25em;
+  }
+
+  .prose ol {
+    list-style: decimal;
+    padding-left: 1.25em;
+  }
+
+  .prose blockquote {
+    border-left: 3px solid var(--accent, currentColor);
+    padding-left: 1em;
+    color: var(--muted, inherit);
+  }
+
+  .prose code {
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+    background: var(--surface, var(--raised));
+    padding: 0.1em 0.3em;
+    border-radius: 4px;
+  }
+
+  .prose pre {
+    background: var(--surface, var(--raised));
+    padding: 1em;
+    overflow-x: auto;
+    border-radius: var(--radius, 6px);
+  }
+
+  .prose pre code {
+    background: none;
+    padding: 0;
+  }
+
+  .prose img {
+    max-width: 100%;
+    border-radius: var(--radius, 6px);
+  }
+
+  .prose mark {
+    background: color-mix(in oklab, var(--accent, yellow) 30%, transparent);
+    color: inherit;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
