@@ -24,6 +24,7 @@
 :root {
   --page: #f3ece0;
   --photo: url("/pluto/day.webp");
+  --photo-lift: 0;
   --sky: linear-gradient(#b7cfea, #f3ece0 62%);
   --panel: #ffffff;
   --raised: #f1f3f7;
@@ -40,6 +41,7 @@
 .dark {
   --page: #06070c;
   --photo: url("/pluto/night.webp");
+  --photo-lift: 0.1016;
   --sky: none;
   --panel: #10131c;
   --raised: #1b2030;
@@ -59,7 +61,7 @@
   }
 
   body {
-    background: var(--photo) 50% 46dvh / 1100px auto no-repeat fixed, var(--sky) fixed, var(--page);
+    background: var(--photo) 50% calc(46dvh - var(--photo-lift) * max(100vw, 1100px)) / 1100px auto no-repeat fixed, var(--sky) fixed, var(--page);
     color: var(--text);
     font-family: var(--font-sans);
   }
@@ -166,7 +168,7 @@
   }
 
   .stream[data-backdrop="night"] {
-    background: url("/pluto/night.webp") 50% 3rem / 1900px auto no-repeat fixed, #06070c;
+    background: url("/pluto/night.webp") 50% calc(7rem - 0.1016 * max(125vw, 1900px)) / 1900px auto no-repeat fixed, #06070c;
   }
 
   @media (min-width: 1500px) {

@@ -55,7 +55,7 @@ export default async function Home() {
       </main>
 
       <footer className="panel mt-4 mb-6 flex flex-wrap items-baseline justify-between gap-x-10 gap-y-3 text-[13px] text-soft">
-        <p className="max-w-[70ch]">Photos of Pluto by NASA, Johns Hopkins APL and Southwest Research Institute. We recoloured the daytime sky. NASA doesn&apos;t endorse pluto.</p>
+        <p className="max-w-[70ch]">Photo of Pluto by NASA, Johns Hopkins APL and Southwest Research Institute. We edited it for day and night. NASA doesn&apos;t endorse pluto.</p>
         <a href="https://github.com/0xsoydev/pluto" className="link">
           Source on GitHub
         </a>

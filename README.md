@@ -36,4 +36,4 @@ Bun is the package manager and test runner. Next runs on Node: under `bun --bun 
 
 ## Credits
 
-Pluto photos: NASA/Johns Hopkins University Applied Physics Laboratory/Southwest Research Institute ([PIA20473](https://photojournal.jpl.nasa.gov/catalog/PIA20473), sky recoloured, and [PIA21590](https://photojournal.jpl.nasa.gov/catalog/PIA21590)). Glass components: [Liquid Glass UI](https://github.com/bilalgursen/liquid-glass), MIT.
+Pluto photo: NASA/Johns Hopkins University Applied Physics Laboratory/Southwest Research Institute ([PIA20473](https://photojournal.jpl.nasa.gov/catalog/PIA20473), edited: `day.webp` has a recoloured sky, `night.webp` is darkened with a glow added along the horizon). Glass components: [Liquid Glass UI](https://github.com/bilalgursen/liquid-glass), MIT.
