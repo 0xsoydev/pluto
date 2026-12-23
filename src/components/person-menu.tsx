@@ -5,6 +5,12 @@ import { Icon } from "@/components/icon";
 import { GlassMenu, GlassMenuContent, GlassMenuItem, GlassMenuTrigger } from "@/components/liquid-glass/glass-menu";
 import { toast } from "@/components/liquid-glass/glass-toast";
 
+const run = (action: Promise<void>, done: string) =>
+  action.then(
+    () => toast.success(done),
+    () => toast.error("That didn't work. Try again."),
+  );
+
 export function PersonMenu({ id, name, pending }: { id: string; name: string; pending: boolean }) {
   return (
     <GlassMenu>
@@ -13,19 +19,13 @@ export function PersonMenu({ id, name, pending }: { id: string; name: string; pe
       </GlassMenuTrigger>
       <GlassMenuContent align="end">
         <GlassMenuItem
-          onSelect={async () => {
-            await removeFollower(id);
-            toast.success(pending ? "Request declined" : `${name} was removed`);
-          }}
+          onSelect={() => run(removeFollower(id), pending ? "Request declined" : `${name} was removed`)}
         >
           <Icon name="remove" /> {pending ? "Decline" : "Remove"}
         </GlassMenuItem>
         <GlassMenuItem
           destructive
-          onSelect={async () => {
-            await blockUser(id);
-            toast.success(`${name} is blocked`);
-          }}
+          onSelect={() => run(blockUser(id), `${name} is blocked`)}
         >
           <Icon name="block" /> Block
         </GlassMenuItem>

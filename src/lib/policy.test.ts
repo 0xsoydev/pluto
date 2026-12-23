@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
 import { canView, followRequestStatus, hasPublicFeed, type Relation } from "./access";
 import { MAX_CSS, sanitizeCss } from "./css";
+import { parseTokens } from "./theme";
 
 const rejected = [
   "@import url(https://evil.test/x.css);",
@@ -52,6 +53,10 @@ test("keyframes are private to the stream that defines them", () => {
   expect(b.css).not.toContain(`@keyframes ${name}`);
   expect(a.css).toContain(`animation:${name} 1s`);
   expect(a.css).toContain(`animation-name:${name},fade`);
+});
+
+test("backdrop only accepts known photos", () => {
+  expect(["day", "night", "none", "url(https://evil.test)", undefined].map((backdrop) => parseTokens({ backdrop }).backdrop)).toEqual(["day", "night", "none", "none", "none"]);
 });
 
 test("access matrix", () => {

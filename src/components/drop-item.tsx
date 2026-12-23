@@ -55,7 +55,7 @@ export function DropItem({ drop, href, date, children }: { drop: { id: string; b
           <GlassDialogDescription>It disappears from your stream and feeds. This can&apos;t be undone.</GlassDialogDescription>
           <GlassDialogFooter>
             <GlassDialogClose>Cancel</GlassDialogClose>
-            <GlassDialogClose variant="solid" onClick={() => deleteDrop(drop.id)}>
+            <GlassDialogClose variant="solid" onClick={() => deleteDrop(drop.id).catch(() => toast.error("The drop wasn't deleted. Try again."))}>
               Delete drop
             </GlassDialogClose>
           </GlassDialogFooter>

@@ -7,6 +7,7 @@ import { GlassButton } from "@/components/liquid-glass/glass-button";
 import { DropBody } from "@/components/drop-body";
 import { db } from "@/db";
 import { drop, follow, stream } from "@/db/schema";
+import { hasPublicFeed } from "@/lib/access";
 import { fmt, getViewer } from "@/lib/data";
 import { FeedLink } from "./feed-link";
 
@@ -49,7 +50,7 @@ export default async function FollowingPage() {
                 </span>
                 <span className="flex flex-wrap items-center gap-2">
                   {s.status === "approved" && s.visibility === "followers" && <FeedLink streamId={s.id} />}
-                  {s.status === "approved" && s.visibility !== "followers" && (
+                  {s.status === "approved" && hasPublicFeed(s.visibility) && (
                     <GlassLink href={`/${s.slug}/rss.xml`} material="tinted" className="bg-raised text-text">
                       RSS
                     </GlassLink>

@@ -32,8 +32,20 @@ test("first login creates the account, later logins reuse it", async ({ browser 
   expect(b.id).toBe(a.id);
   expect(b.name).toBe("Ada L.");
 
+  for (const [path, data] of [["update-user", { name: "Hacked" }], ["link-social", { provider: "telegram", callbackURL: "/" }]] as const)
+    expect((await first.page.request.post(`/api/auth/${path}`, { data, headers: { origin: "http://localhost:3100" } })).status()).toBe(404);
+
   const other = await signIn(browser, { sub: `other-${run}`, name: "Ada", preferred_username: `Ada_${run}` });
   expect((await id(other.page)).id).not.toBe(a.id);
+});
+
+test("odd Telegram profiles are cleaned up", async ({ browser }) => {
+  const { page } = await signIn(browser, { sub: `odd-${run}`, name: `  ${"n".repeat(500)}`, picture: "javascript:alert(1)" });
+  const { user } = await (await page.request.get("/api/auth/get-session")).json();
+  expect(user.name).toBe("n".repeat(80));
+  expect(user.image).toBeNull();
+  const blank = await signIn(browser, { sub: `blank-${run}`, name: "   " });
+  expect((await (await blank.page.request.get("/api/auth/get-session")).json()).user.name).toBe("Telegram user");
 });
 
 test("two first logins at once make one account", async ({ browser }) => {

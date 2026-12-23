@@ -47,8 +47,8 @@ export const auth = betterAuth({
                   return {
                     id: sub,
                     sub,
-                    name: name || preferred_username || "Telegram user",
-                    image: picture,
+                    name: (name?.trim() || preferred_username || "Telegram user").slice(0, 80),
+                    image: picture?.startsWith("https://") ? picture : undefined,
                     email: `${sub}@telegram.placeholder.invalid`,
                     emailVerified: false,
                     username: preferred_username ?? null,
