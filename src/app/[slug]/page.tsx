@@ -30,13 +30,15 @@ export default async function StreamPage({ params, searchParams }: PageProps<"/[
     if (s.visibility !== "followers" || v.moved) notFound();
     return (
       <>
-        <main className="mx-auto flex min-h-dvh max-w-xl flex-col justify-center px-6 pb-32">
-          <h1 className="font-serif text-4xl font-semibold tracking-tight">{s.title}</h1>
-          <p className="mt-4 text-soft">
-            {v.relation === "pending"
-              ? "Your request is waiting for the owner to approve it."
-              : "Only followers the owner has approved can read this stream."}
-          </p>
+        <main className="grid min-h-dvh place-items-center px-5 pb-24">
+          <div className="panel w-full max-w-lg">
+            <h1 className="display text-4xl">{s.title}</h1>
+            <p className="mt-4 text-soft">
+              {v.relation === "pending"
+                ? "Your request is waiting for the owner to approve it."
+                : "Only followers the owner has approved can read this stream."}
+            </p>
+          </div>
         </main>
         <StreamBar s={s} relation={v.relation} signedIn={!!v.viewer} />
       </>
@@ -75,7 +77,7 @@ export default async function StreamPage({ params, searchParams }: PageProps<"/[
                 <time dateTime={d.createdAt.toISOString()}>{fmt.format(d.createdAt)} UTC</time>
               </Link>
               {d.tags.map((t) => (
-                <Link key={t} href={`/${s.slug}?tag=${encodeURIComponent(t)}`} className="ml-3">
+                <Link key={t} href={`/${s.slug}?tag=${encodeURIComponent(t)}`}>
                   #{t}
                 </Link>
               ))}

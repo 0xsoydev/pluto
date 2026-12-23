@@ -7,23 +7,33 @@ A stream of short posts ("drops") on a page you style yourself, read by the peop
 - **Custom CSS:** theme tokens without code, or raw CSS. CSS is parsed against an allowlist (no `url()`, `@import`, `@font-face`, escapes), served as its own file and confined with `@layer` + `@scope (.stream)` + `contain: paint`.
 - **Feeds:** RSS 2.0 and JSON Feed 1.1, with item links that resolve and cursor pagination.
 - **Export:** every drop as JSON or Markdown.
-- **Sign-in:** passkeys, plus GitHub/Google when configured. No passwords.
+- **Sign-in:** one "Continue with Telegram" button. New people get an account, returning people are logged in.
 
 ## Develop
 
 ```sh
 bun install
-cp .env.example .env.local   # set BETTER_AUTH_SECRET: openssl rand -base64 32
+cp .env.example .env.local   # BETTER_AUTH_SECRET: openssl rand -base64 32
 bun run db:migrate           # local Postgres in ./.pglite (PGlite), no server needed
 bun run dev
 ```
 
 Checks: `bun run test`, `bun run typecheck`, `bun run lint`, `bun run e2e` (`bunx playwright install chromium` once).
 
+Tests run against a stand-in for Telegram (`e2e/telegram.ts`), so they need no keys. Stop `bun run dev` first: Next allows one dev server per project.
+
+## Telegram login
+
+In @BotFather's mini app, open your bot, then **Login Widget**, switch to OpenID Connect, and add the Redirect URI `<BETTER_AUTH_URL>/api/auth/callback/telegram`. It must be `https`. Copy the Client ID and Client Secret into the environment.
+
 ## Deploy (Vercel)
 
 1. Add Neon Postgres from the Vercel Marketplace (sets `DATABASE_URL`).
-2. Set `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` (the production origin), and optionally `GITHUB_CLIENT_ID/SECRET`, `GOOGLE_CLIENT_ID/SECRET`.
-3. Run `DATABASE_URL=... bun run db:migrate` once per schema change.
+2. Set `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` (the production origin), `TELEGRAM_CLIENT_ID` and `TELEGRAM_CLIENT_SECRET`.
+3. Deploy. Production builds apply the database migrations first (`vercel.json`).
 
 Bun is the package manager and test runner. Next runs on Node: under `bun --bun next dev`, Turbopack can't resolve the PGlite external module.
+
+## Credits
+
+Pluto photos: NASA/Johns Hopkins University Applied Physics Laboratory/Southwest Research Institute ([PIA20473](https://photojournal.jpl.nasa.gov/catalog/PIA20473), sky recoloured, and [PIA21590](https://photojournal.jpl.nasa.gov/catalog/PIA21590)). Glass components: [Liquid Glass UI](https://github.com/bilalgursen/liquid-glass), MIT.

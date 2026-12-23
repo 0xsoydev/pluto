@@ -1,22 +1,11 @@
-import { expect, test, type Browser, type Page } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
+import { signIn } from "./login";
 
 const slug = `e2e-${Date.now().toString(36)}`;
 
-async function signUp(browser: Browser, name: string) {
-  const ctx = await browser.newContext();
-  const page = await ctx.newPage();
-  const cdp = await ctx.newCDPSession(page);
-  await cdp.send("WebAuthn.enable");
-  await cdp.send("WebAuthn.addVirtualAuthenticator", {
-    options: { protocol: "ctap2", transport: "internal", hasResidentKey: true, hasUserVerification: true, isUserVerified: true, automaticPresenceSimulation: true },
-  });
-  const csp: string[] = [];
-  page.on("console", (m) => /Content Security Policy|Refused to/i.test(m.text()) && csp.push(m.text()));
-  await page.goto("/sign-in");
-  await page.getByLabel("Your name, as readers will see it").fill(name);
-  await page.getByRole("button", { name: "Create a passkey" }).click();
-  await page.waitForURL("**/dashboard");
-  return { page, csp };
+async function chooseAction(page: Page, name: string, action: string) {
+  await page.getByRole("button", { name: `Actions for ${name}` }).click();
+  await page.getByRole("menuitem", { name: action }).click();
 }
 
 async function setVisibility(page: Page, label: string) {
@@ -27,7 +16,7 @@ async function setVisibility(page: Page, label: string) {
 }
 
 test("pluto end to end", async ({ browser, request }) => {
-  const owner = await signUp(browser, "Ada");
+  const owner = await signIn(browser, { sub: `ada-${slug}`, name: "Ada" });
   const o = owner.page;
 
   await o.getByLabel("Address").fill(slug);
@@ -85,7 +74,7 @@ test("pluto end to end", async ({ browser, request }) => {
     expect(await themeCss.text()).toMatch(/@scope \(\.stream\[data-stream="[0-9a-f-]{36}"\]\)/);
   });
 
-  const reader = await signUp(browser, "Bea");
+  const reader = await signIn(browser, { sub: `bea-${slug}`, name: "Bea" });
   const r = reader.page;
 
   await test.step("one stream's CSS never reaches another stream", async () => {
@@ -98,7 +87,8 @@ test("pluto end to end", async ({ browser, request }) => {
     await expect(r.locator(".drop").first()).toHaveCSS("background-color", "rgb(255, 0, 0)");
     await r.getByRole("navigation", { name: "pluto" }).getByRole("link", { name: "pluto" }).click();
     await r.getByRole("link", { name: "Your stream", exact: true }).click();
-    await r.getByRole("link", { name: "View stream" }).click();
+    await r.getByRole("button", { name: "Account" }).click();
+    await r.getByRole("menuitem", { name: "View stream" }).click();
     await expect(r.locator(".drop", { hasText: "Bea's drop" })).toBeVisible();
     expect(await r.locator(".drop").first().evaluate((e) => getComputedStyle(e).position)).not.toBe("fixed");
     await expect(r.locator(".drop").first()).not.toHaveCSS("background-color", "rgb(255, 0, 0)");
@@ -135,7 +125,7 @@ test("pluto end to end", async ({ browser, request }) => {
     expect((await request.get(`/${slug}/rss.xml?token=wrong`)).status()).toBe(404);
 
     await o.goto("/dashboard/followers");
-    await o.getByRole("button", { name: "Remove" }).click();
+    await chooseAction(o, "Bea", "Remove");
     await expect(o.getByText("Nobody follows your stream yet.")).toBeVisible();
     expect((await request.get(path)).status()).toBe(404);
   });
@@ -152,8 +142,9 @@ test("pluto end to end", async ({ browser, request }) => {
     await setVisibility(o, "Followers");
     await r.goto(`/${slug}`);
     await r.getByRole("button", { name: "Request to follow" }).click();
+    await expect(r.getByText("Your request is waiting")).toBeVisible();
     await o.goto("/dashboard/followers");
-    await o.getByRole("button", { name: "Block" }).click();
+    await chooseAction(o, "Bea", "Block");
     await expect(o.getByRole("button", { name: "Unblock" })).toBeVisible();
     await r.goto(`/${slug}`);
     await expect(r.getByRole("button", { name: "Request to follow" })).toHaveCount(0);

@@ -1,13 +1,17 @@
-import Link from "next/link";
+import { GlassLink } from "@/components/glass-link";
 
 export default function NotFound() {
   return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center px-6">
-      <h1 className="font-serif text-4xl font-semibold tracking-tight">Nothing here</h1>
-      <p className="mt-3 text-soft">This stream or drop doesn&apos;t exist, or it isn&apos;t shared with you.</p>
-      <Link href="/" className="mt-6 text-accent underline underline-offset-2">
-        Go to pluto
-      </Link>
+    <main className="grid min-h-dvh place-items-center px-5">
+      <div className="panel w-full max-w-lg">
+        <h1 className="display text-4xl">Nothing here</h1>
+        <p className="mt-3 text-soft">This stream or drop doesn&apos;t exist, or it isn&apos;t shared with you.</p>
+        <div className="mt-6">
+          <GlassLink href="/" size="lg" material="tinted" className="bg-primary text-on-primary">
+            Go to pluto
+          </GlassLink>
+        </div>
+      </div>
     </main>
   );
 }

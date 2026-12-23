@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: PageProps<"/[slug]/d/[id]">):
   const v = await load(slug, id);
   if (!v) return { title: "Not found" };
   return {
-    title: `${v.drop.body.replace(/[#*_>`[\]()!]/g, "").slice(0, 60).trim()} — ${v.stream.title}`,
+    title: `${v.drop.body.replace(/[#*_>`[\]()!]/g, "").slice(0, 60).trim()} | ${v.stream.title}`,
     robots: v.stream.visibility === "public" ? undefined : { index: false, follow: false },
   };
 }
@@ -39,13 +39,13 @@ export default async function DropPage({ params }: PageProps<"/[slug]/d/[id]">) 
   return (
     <StreamShell s={v.stream} relation={v.relation} signedIn={!!v.viewer}>
       <p className="meta">
-        <Link href={`/${v.stream.slug}`}>← {v.stream.title}</Link>
+        <Link href={`/${v.stream.slug}`}>{v.stream.title}</Link>
       </p>
       <article className="drop mt-10">
         <DropBody body={d.body} />
         <p className="meta">
           <time dateTime={d.createdAt.toISOString()}>{fmt.format(d.createdAt)} UTC</time>
-          {d.editedAt && <span className="ml-3">edited</span>}
+          {d.editedAt && <span>edited</span>}
         </p>
       </article>
     </StreamShell>

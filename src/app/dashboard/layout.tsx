@@ -1,49 +1,27 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { eq } from "drizzle-orm";
-import { GlassLink } from "@/components/glass-link";
+import { AccountMenu } from "@/components/account-menu";
+import { DashNav } from "@/components/dash-nav";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { db } from "@/db";
-import { stream } from "@/db/schema";
-import { getViewer } from "@/lib/data";
-import { SignOut } from "./sign-out";
-
-const LINKS = [
-  ["/dashboard", "Write"],
-  ["/dashboard/settings", "Settings"],
-  ["/dashboard/theme", "Theme"],
-  ["/dashboard/followers", "Followers"],
-  ["/dashboard/following", "Following"],
-] as const;
+import { getMyStream, getViewer } from "@/lib/data";
 
 export default async function DashboardLayout({ children }: LayoutProps<"/dashboard">) {
   const viewer = await getViewer();
   if (!viewer) redirect("/sign-in");
-  const [s] = await db.select({ slug: stream.slug }).from(stream).where(eq(stream.ownerId, viewer.id)).limit(1);
+  const s = await getMyStream();
   return (
-    <div className="mx-auto max-w-3xl px-5 pb-24">
-      <header className="flex flex-wrap items-center justify-between gap-4 py-6">
-        <Link href="/" className="font-serif text-2xl font-semibold tracking-tight">
+    <div className="mx-auto max-w-6xl px-4 pb-32 sm:px-5">
+      <header className="flex items-center justify-between gap-4 py-5">
+        <Link href="/" className="display text-2xl">
           pluto
         </Link>
+        {s && <DashNav />}
         <div className="flex items-center gap-2.5">
-          {s && (
-            <GlassLink href={`/${s.slug}`} size="md">View stream</GlassLink>
-          )}
           <ThemeToggle />
-          <SignOut />
+          <AccountMenu name={viewer.name} image={viewer.image} slug={s?.slug} />
         </div>
       </header>
-      {s && (
-        <nav aria-label="Dashboard" className="mb-10 flex flex-wrap gap-x-6 gap-y-2 border-b border-line pb-3 text-sm">
-          {LINKS.map(([href, label]) => (
-            <Link key={href} href={href} className="text-soft hover:text-text">
-              {label}
-            </Link>
-          ))}
-        </nav>
-      )}
-      {children}
+      <main className="mt-4 md:mt-10">{children}</main>
     </div>
   );
 }

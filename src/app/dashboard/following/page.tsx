@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { and, desc, eq, ne } from "drizzle-orm";
 import { unfollowStream } from "@/app/actions";
+import { GlassLink } from "@/components/glass-link";
+import { GlassButton } from "@/components/liquid-glass/glass-button";
 import { DropBody } from "@/components/drop-body";
 import { db } from "@/db";
 import { drop, follow, stream } from "@/db/schema";
@@ -30,30 +32,32 @@ export default async function FollowingPage() {
   ]);
 
   return (
-    <div className="flex flex-col gap-14">
-      <section>
-        <h1 className="font-serif text-3xl font-semibold tracking-tight">Following</h1>
+    <div className="mx-auto flex max-w-2xl flex-col gap-4">
+      <section className="panel">
+        <h1 className="display text-3xl">Following</h1>
         {streams.length === 0 ? (
           <p className="mt-3 text-soft">You don&apos;t follow any streams yet. Open a stream and press Follow.</p>
         ) : (
           <ul className="mt-4">
             {streams.map((s) => (
-              <li key={s.id} className="flex flex-wrap items-center justify-between gap-3 border-b border-line py-3">
+              <li key={s.id} className="flex flex-wrap items-center justify-between gap-3 py-2">
                 <span>
-                  <Link href={`/${s.slug}`} className="font-medium underline-offset-2 hover:underline">
+                  <Link href={`/${s.slug}`} className="font-medium underline-offset-4 hover:underline">
                     {s.title}
                   </Link>
                   {s.status === "pending" && <span className="ml-2 text-sm text-soft">waiting for approval</span>}
                 </span>
                 <span className="flex flex-wrap items-center gap-2">
                   {s.status === "approved" && s.visibility === "followers" && <FeedLink streamId={s.id} />}
-                  {s.status === "approved" && (s.visibility === "public" || s.visibility === "unlisted") && (
-                    <a href={`/${s.slug}/rss.xml`} className="rounded-full border border-line px-3 py-1 text-sm">
+                  {s.status === "approved" && s.visibility !== "followers" && (
+                    <GlassLink href={`/${s.slug}/rss.xml`} material="tinted" className="bg-raised text-text">
                       RSS
-                    </a>
+                    </GlassLink>
                   )}
                   <form action={unfollowStream.bind(null, s.id)}>
-                    <button className="rounded-full border border-line px-3 py-1 text-sm">{s.status === "pending" ? "Cancel request" : "Unfollow"}</button>
+                    <GlassButton type="submit" material="tinted" className="bg-raised text-text">
+                      {s.status === "pending" ? "Cancel request" : "Unfollow"}
+                    </GlassButton>
                   </form>
                 </span>
               </li>
@@ -62,26 +66,21 @@ export default async function FollowingPage() {
         )}
       </section>
 
-      {latest.length > 0 && (
-        <section>
-          <h2 className="text-xl font-semibold">Latest drops</h2>
-          <ul className="mt-6 flex flex-col gap-10">
-            {latest.map(({ drop: d, slug, title }) => (
-              <li key={d.id}>
-                <p className="mb-2 text-sm text-soft">
-                  <Link href={`/${slug}`} className="font-semibold text-text">
-                    {title}
-                  </Link>{" "}
-                  <Link href={`/${slug}/d/${d.id}`}>{fmt.format(d.createdAt)} UTC</Link>
-                </p>
-                <div className="font-serif">
-                  <DropBody body={d.body} />
-                </div>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+      {latest.map(({ drop: d, slug, title }) => (
+        <article key={d.id} className="panel">
+          <p className="mb-3 flex flex-wrap gap-x-3 text-sm text-soft">
+            <Link href={`/${slug}`} className="font-semibold text-text underline-offset-4 hover:underline">
+              {title}
+            </Link>
+            <Link href={`/${slug}/d/${d.id}`} className="link">
+              {fmt.format(d.createdAt)} UTC
+            </Link>
+          </p>
+          <div className="text-[17px]">
+            <DropBody body={d.body} />
+          </div>
+        </article>
+      ))}
     </div>
   );
 }

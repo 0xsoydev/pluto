@@ -2,7 +2,7 @@
 
 import { randomBytes } from "node:crypto";
 import { and, eq } from "drizzle-orm";
-import { refresh } from "next/cache";
+import { refresh, revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/db";
 import { block, drop, follow, slugRedirect, stream, visibility as visibilityEnum } from "@/db/schema";
@@ -33,7 +33,7 @@ async function myStream() {
 
 async function slugError(slug: string, streamId?: string) {
   if (!SLUG.test(slug) || slug.includes("--") || RESERVED.has(slug))
-    return "Use 3–32 lowercase letters, numbers or single dashes";
+    return "Use 3 to 32 lowercase letters, numbers or single dashes";
   const [[taken], [moved]] = await Promise.all([
     db.select({ id: stream.id }).from(stream).where(eq(stream.slug, slug)).limit(1),
     db.select({ id: slugRedirect.streamId }).from(slugRedirect).where(eq(slugRedirect.slug, slug)).limit(1),
@@ -48,7 +48,8 @@ export async function createStream(_: Result, f: FormData): Promise<Result> {
   const title = str(f, "title") || viewer.name;
   const error = await slugError(slug);
   if (error) return { error };
-  await db.insert(stream).values({ ownerId: viewer.id, slug, title: title.slice(0, 80), theme: PRESETS.haze }).onConflictDoNothing();
+  await db.insert(stream).values({ ownerId: viewer.id, slug, title: title.slice(0, 80), theme: PRESETS.day }).onConflictDoNothing();
+  revalidatePath("/dashboard", "layout");
   redirect("/dashboard");
 }
 
@@ -132,6 +133,7 @@ export async function saveTheme(_: Result, f: FormData): Promise<Result> {
     width: Number(str(f, "width")),
     radius: Number(str(f, "radius")),
     layout: str(f, "layout"),
+    backdrop: str(f, "backdrop"),
   });
   const raw = String(f.get("css") ?? "");
   const css = sanitizeCss(raw, streamScope(s.id));

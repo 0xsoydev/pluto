@@ -1,49 +1,65 @@
-import { passkey } from "@better-auth/passkey";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
+import { APIError, createAuthMiddleware } from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
-import { APIError } from "better-auth/api";
+import { genericOAuth } from "better-auth/plugins/generic-oauth";
+import { decodeJwt } from "jose";
 import { db } from "@/db";
 import * as schema from "@/db/schema";
 
-const env = process.env;
+const { TELEGRAM_CLIENT_ID, TELEGRAM_CLIENT_SECRET, TELEGRAM_OIDC_URL = "https://oauth.telegram.org" } = process.env;
 
-const social = {
-  ...(env.GITHUB_CLIENT_ID && env.GITHUB_CLIENT_SECRET
-    ? { github: { clientId: env.GITHUB_CLIENT_ID, clientSecret: env.GITHUB_CLIENT_SECRET } }
-    : {}),
-  ...(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET
-    ? { google: { clientId: env.GOOGLE_CLIENT_ID, clientSecret: env.GOOGLE_CLIENT_SECRET } }
-    : {}),
-};
+export const telegramReady = !!(TELEGRAM_CLIENT_ID && TELEGRAM_CLIENT_SECRET);
 
-export const socialProviders = Object.keys(social) as ("github" | "google")[];
+type TelegramClaims = { sub?: string; name?: string; preferred_username?: string; picture?: string };
 
 export const auth = betterAuth({
   appName: "pluto",
   database: drizzleAdapter(db, { provider: "pg", schema }),
-  socialProviders: social,
-  plugins: [
-    passkey({
-      rpName: "pluto",
-      registration: {
-        requireSession: false,
-        resolveUser: ({ context }) => {
-          const name = context?.trim() ?? "";
-          if (name.length < 1 || name.length > 50) throw new APIError("BAD_REQUEST", { message: "Name must be 1–50 characters" });
-          return { id: crypto.randomUUID(), name };
-        },
-        afterVerification: async ({ ctx, user }) => {
-          if (await ctx.context.internalAdapter.findUserById(user.id)) return;
-          const created = await ctx.context.internalAdapter.createUser({
-            name: user.name,
-            email: `${user.id}@passkey.invalid`,
-            emailVerified: false,
-          }, { method: "passkey" });
-          return { userId: created.id };
-        },
-      },
+  user: { additionalFields: { username: { type: "string", required: false } } },
+  account: { accountLinking: { enabled: false } },
+  onAPIError: { errorURL: "/sign-in" },
+  disabledPaths: ["/update-user", "/link-social"],
+  hooks: {
+    before: createAuthMiddleware(async (ctx) => {
+      if (ctx.path === "/sign-in/social" && ctx.body?.idToken) throw new APIError("BAD_REQUEST", { message: "Sign in through Telegram" });
     }),
+  },
+  plugins: [
+    ...(telegramReady
+      ? [
+          genericOAuth({
+            config: [
+              {
+                providerId: "telegram",
+                name: "Telegram",
+                discoveryUrl: `${TELEGRAM_OIDC_URL}/.well-known/openid-configuration`,
+                clientId: TELEGRAM_CLIENT_ID!,
+                clientSecret: TELEGRAM_CLIENT_SECRET,
+                authentication: "basic",
+                scopes: ["openid", "profile"],
+                requireIdTokenVerification: true,
+                overrideUserInfo: true,
+                getUserInfo: async ({ idToken }) => {
+                  if (!idToken) return null;
+                  const { sub, name, preferred_username, picture } = decodeJwt<TelegramClaims>(idToken);
+                  if (!sub) return null;
+                  return {
+                    id: sub,
+                    sub,
+                    name: name || preferred_username || "Telegram user",
+                    image: picture,
+                    email: `${sub}@telegram.placeholder.invalid`,
+                    emailVerified: false,
+                    username: preferred_username ?? null,
+                  };
+                },
+                mapProfileToUser: (p) => ({ username: p.username }),
+              },
+            ],
+          }),
+        ]
+      : []),
     nextCookies(),
   ],
 });

@@ -39,7 +39,7 @@ export function ActionForm({
         {children}
       </fieldset>
       {state?.error && (
-        <p role="alert" className="mt-3 text-sm text-red-800 dark:text-red-300">
+        <p role="alert" className="mt-3 text-sm text-danger">
           {state.error}
         </p>
       )}

@@ -21,14 +21,14 @@ export function TabsField<T extends string>({
     <GlassTabs
       aria-label={label}
       name={name}
-      size="lg"
+      size="md"
       value={value}
       onValueChange={(v) => {
         setValue(v);
         onChange?.(v);
       }}
-      options={options}
-      highlightClassName="bg-white dark:bg-neutral-700"
+      options={options.map((o) => ({ value: o.value, label: <span className="-mx-2 sm:mx-0">{o.label}</span> }))}
+      highlightClassName="bg-white dark:bg-[#39415a]"
     />
   );
 }
