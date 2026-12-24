@@ -19,6 +19,7 @@ export default defineConfig({
         BETTER_AUTH_SECRET: "e2e-only-secret-e2e-only-secret-0000",
         TELEGRAM_CLIENT_ID: "4242",
         TELEGRAM_CLIENT_SECRET: "stand-in-secret",
+        TELEGRAM_BOT_TOKEN: "4242:stand-in-bot-token",
         TELEGRAM_OIDC_URL: "http://localhost:3199",
       },
     },

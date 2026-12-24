@@ -1,5 +1,4 @@
 import "server-only";
-import { createHash } from "node:crypto";
 import { and, arrayContains, desc, eq, lt, or, sql } from "drizzle-orm";
 import { headers } from "next/headers";
 import { cache } from "react";
@@ -7,10 +6,10 @@ import { db } from "@/db";
 import { block, drop, follow, slugRedirect, stream, type Stream } from "@/db/schema";
 import { canView, type Relation } from "./access";
 import { auth } from "./auth";
+import { hashToken } from "./hash";
 
 const PAGE = 30;
 export const fmt = new Intl.DateTimeFormat("en", { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" });
-export const hashToken = (t: string) => createHash("sha256").update(t).digest("hex");
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const isUuid = (s: string) => UUID.test(s);
 

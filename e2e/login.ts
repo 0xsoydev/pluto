@@ -1,6 +1,6 @@
 import type { Browser, Page } from "@playwright/test";
 
-export type Person = { sub: string; name: string; preferred_username?: string; picture?: string };
+export type Person = { sub: string; id?: number | string; name: string; preferred_username?: string; picture?: string };
 
 export async function telegram(page: Page, person: Person, attack = "") {
   await page.getByRole("button", { name: "Continue with Telegram" }).click();

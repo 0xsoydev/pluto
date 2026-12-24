@@ -11,7 +11,8 @@
     "test": "bun test src",
     "e2e": "playwright test",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "drizzle-kit migrate"
+    "db:migrate": "drizzle-kit migrate",
+    "bot:connect": "bun scripts/connect-bot.ts"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.3",

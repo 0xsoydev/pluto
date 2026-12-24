@@ -26,11 +26,15 @@ Tests run against a stand-in for Telegram (`e2e/telegram.ts`), so they need no k
 
 In @BotFather's mini app, open your bot, then **Login Widget**, switch to OpenID Connect, and add the Redirect URI `<BETTER_AUTH_URL>/api/auth/callback/telegram`. It must be `https`. Copy the Client ID and Client Secret into the environment.
 
+## Telegram bot
+
+Text sent to the bot in a private chat becomes a drop on the sender's stream. Editing the message edits the drop, and hashtags become tags. Set `TELEGRAM_BOT_TOKEN` (the API token from @BotFather, same bot as the login) and production deploys connect the bot to `<BETTER_AUTH_URL>/api/telegram`. The bot recognises people by an ID saved when they sign in.
+
 ## Deploy (Vercel)
 
 1. Add Neon Postgres from the Vercel Marketplace (sets `DATABASE_URL`).
-2. Set `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` (the production origin), `TELEGRAM_CLIENT_ID` and `TELEGRAM_CLIENT_SECRET`.
-3. Deploy. Production builds apply the database migrations first (`vercel.json`).
+2. Set `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` (the production origin), `TELEGRAM_CLIENT_ID`, `TELEGRAM_CLIENT_SECRET` and `TELEGRAM_BOT_TOKEN`.
+3. Deploy. Production builds apply the database migrations first and connect the bot last (`vercel.json`).
 
 Bun is the package manager and test runner. Next runs on Node: under `bun --bun next dev`, Turbopack can't resolve the PGlite external module.
 

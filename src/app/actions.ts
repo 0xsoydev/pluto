@@ -8,7 +8,9 @@ import { db } from "@/db";
 import { block, drop, follow, slugRedirect, stream, visibility as visibilityEnum } from "@/db/schema";
 import { followRequestStatus } from "@/lib/access";
 import { sanitizeCss } from "@/lib/css";
-import { getViewer, hashToken, isUuid, relationOf } from "@/lib/data";
+import { getViewer, isUuid, relationOf } from "@/lib/data";
+import { parseDrop } from "@/lib/drop";
+import { hashToken } from "@/lib/hash";
 import { PRESETS, parseTokens, streamScope } from "@/lib/theme";
 
 export type Result = { error?: string; ok?: string } | undefined;
@@ -76,25 +78,9 @@ export async function updateStream(_: Result, f: FormData): Promise<Result> {
   return { ok: "Settings saved" };
 }
 
-function parseDrop(f: FormData) {
-  const body = str(f, "body");
-  if (!body) return { error: "Write something first" };
-  if (body.length > 10_000) return { error: "Drops can be up to 10,000 characters" };
-  if (/!\[\s*\]\(/.test(body)) return { error: "Describe each image: ![what it shows](link)" };
-  const tags = [
-    ...new Set(
-      str(f, "tags")
-        .split(/[\s,]+/)
-        .map((t) => t.replace(/^#/, "").toLowerCase())
-        .filter((t) => /^[a-z0-9-]{1,32}$/.test(t)),
-    ),
-  ].slice(0, 10);
-  return { body, tags };
-}
-
 export async function postDrop(_: Result, f: FormData): Promise<Result> {
   const s = await myStream();
-  const d = parseDrop(f);
+  const d = parseDrop(str(f, "body"), str(f, "tags"));
   if ("error" in d) return { error: d.error };
   await db.insert(drop).values({ streamId: s.id, ...d });
   refresh();
@@ -104,7 +90,7 @@ export async function postDrop(_: Result, f: FormData): Promise<Result> {
 export async function editDrop(_: Result, f: FormData): Promise<Result> {
   const s = await myStream();
   const id = str(f, "id");
-  const d = parseDrop(f);
+  const d = parseDrop(str(f, "body"), str(f, "tags"));
   if ("error" in d) return { error: d.error };
   if (!isUuid(id)) return { error: "Drop not found" };
   await db

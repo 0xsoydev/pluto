@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { updateStream } from "@/app/actions";
 import { ActionForm } from "@/components/action-form";
+import { GlassLink } from "@/components/glass-link";
+import { Icon } from "@/components/icon";
 import { GlassButton } from "@/components/liquid-glass/glass-button";
 import { VisibilityField } from "@/components/visibility-field";
 import { getMyStream } from "@/lib/data";
@@ -43,6 +45,14 @@ export default async function SettingsPage() {
             Save settings
           </GlassButton>
         </ActionForm>
+      </section>
+
+      <section className="panel">
+        <h2 className="text-xl font-semibold">Post from Telegram</h2>
+        <p className="mt-2 text-soft">Message @plut0x_bot and your text lands on your stream. Edit the message and the drop updates too.</p>
+        <GlassLink href="https://t.me/plut0x_bot" material="tinted" className="mt-5 bg-telegram text-white" icon={<Icon name="telegram" />} iconPosition="start">
+          Open the bot
+        </GlassLink>
       </section>
 
       <section className="panel">
