@@ -59,6 +59,8 @@ test("posting from Telegram", async ({ browser, request }) => {
     await edit("Coffee instead", at + 20);
     expect((await drops())[0].date_modified).toBe(date_modified);
     expect((await drops())[0].tags ?? []).toEqual([]);
+    await edit("# 2*3*4 <b> ![](x)", at + 30);
+    expect((await drops())[0].content_html).toBe("<p># 2*3*4 &#x3C;b> ![](x)</p>");
   });
 
   await test.step("groups, commands, media and empty updates never post", async () => {
@@ -78,8 +80,8 @@ test("posting from Telegram", async ({ browser, request }) => {
     expect((await start.json()).text).toContain(slug);
     const photo = await send(request, { message: msg(24, "", { text: undefined, photo: [{}], caption: "look" }) });
     expect((await photo.json()).text).toContain("only post text");
-    const image = await send(request, { message: msg(25, "![](https://a.test/x.png)") });
-    expect((await image.json()).text).toContain("Describe each image");
+    const long = await send(request, { message: msg(25, "a".repeat(10_001)) });
+    expect((await long.json()).text).toContain("up to 10,000 characters");
     expect(await drops()).toHaveLength(1);
   });
 

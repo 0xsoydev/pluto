@@ -28,7 +28,7 @@ In @BotFather's mini app, open your bot, then **Login Widget**, switch to OpenID
 
 ## Telegram bot
 
-Text sent to the bot in a private chat becomes a drop on the sender's stream. Editing the message edits the drop, and hashtags become tags. Telegram formatting is kept, and typed Markdown works as it does on the website. Set `TELEGRAM_BOT_TOKEN` (the API token from @BotFather, same bot as the login) and production deploys connect the bot to `<BETTER_AUTH_URL>/api/telegram`. The bot recognises people by an ID saved when they sign in.
+Text sent to the bot in a private chat becomes a drop on the sender's stream. Editing the message edits the drop, and hashtags become tags. Posts look as they do in Telegram: its formatting is kept, and typed symbols such as `*` stay as typed. Set `TELEGRAM_BOT_TOKEN` (the API token from @BotFather, same bot as the login) and production deploys connect the bot to `<BETTER_AUTH_URL>/api/telegram`. The bot recognises people by an ID saved when they sign in.
 
 ## Deploy (Vercel)
 

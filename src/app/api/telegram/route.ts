@@ -26,7 +26,7 @@ export async function POST(req: Request) {
   const s = owner.stream;
   if (!s) return reply(`Create your stream at ${site}/dashboard, then message me again.`);
   if (m.entities?.some((e) => e.type === "bot_command" && e.offset === 0))
-    return reply(`Send me text and I'll post it to ${site}/${s.slug}. Markdown works too. Edit your message to update the drop, and add #tags to tag it.`);
+    return reply(`Send me text and I'll post it to ${site}/${s.slug}. Edit your message to update the drop, and add #tags to tag it.`);
   if (!m.text) return reply("I can only post text for now.");
 
   const d = parseDrop(toMarkdown(m.text, m.entities), hashtags(m.text, m.entities));
