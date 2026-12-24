@@ -29,6 +29,9 @@ function inline(e: Entity, s: string): [string, string] | null {
 export function toMarkdown(text: string, entities: Entity[] = []) {
   const open: string[] = Array(text.length + 1).fill("");
   const close: string[] = Array(text.length + 1).fill("");
+  const within = (i: number, type: string) => entities.some((e) => e.type === type && i >= e.offset && i < e.offset + e.length);
+  const isPunct = (i: number) => /[\p{P}\p{S}]/u.test(text[i] ?? "") || entities.some((e) => (e.type === "code" || e.type === "text_link") && (i === e.offset || i === e.offset + e.length - 1));
+  const isWord = (i: number) => /\S/.test(text[i] ?? "") && !isPunct(i);
   const isBlock = (e: Entity) => Number(BLOCKS.includes(e.type));
   const sorted = [...entities].sort((a, b) => isBlock(b) - isBlock(a) || a.offset - b.offset || b.length - a.length);
 
@@ -47,17 +50,18 @@ export function toMarkdown(text: string, entities: Entity[] = []) {
         const marks = inline(e, line[0]);
         if (!marks) break;
         const from = e.offset + line.index;
+        const to = from + line[0].length;
+        if (MARKS[e.type] && ((isPunct(from) && isWord(from - 1)) || (isPunct(to - 1) && isWord(to)))) continue;
         open[from] += marks[0];
-        close[from + line[0].length] = marks[1] + close[from + line[0].length];
+        close[to] = marks[1] + close[to];
       }
     }
   }
 
-  const pres = entities.filter((e) => e.type === "pre");
-  const breaks = (i: number) =>
-    text[i] === "\n" && text[i - 1] !== "\n" && text[i + 1] !== "\n" && !pres.some((e) => i >= e.offset && i < e.offset + e.length);
+  const breaks = (i: number) => text[i] === "\n" && text[i - 1] !== "\n" && text[i + 1] !== "\n" && !within(i, "pre");
+  const escapes = (i: number) => /[[\]\\]/.test(text[i] ?? "") && within(i, "text_link") && !within(i, "code");
   let out = "";
-  for (let i = 0; i <= text.length; i++) out += close[i] + open[i] + (breaks(i) ? "  " : "") + (text[i] ?? "");
+  for (let i = 0; i <= text.length; i++) out += close[i] + open[i] + (breaks(i) ? "  " : "") + (escapes(i) ? "\\" : "") + (text[i] ?? "");
   return out.trim();
 }
 

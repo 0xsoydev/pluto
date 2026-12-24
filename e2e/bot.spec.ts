@@ -12,7 +12,7 @@ const send = (request: APIRequestContext, data: unknown, token: string | null = 
 const msg = (message_id: number, text: string, more = {}) => ({ message_id, date: 0, from: { id }, chat: { id, type: "private" }, text, ...more });
 
 test("posting from Telegram", async ({ browser, request }) => {
-  const drops = async () => (await (await request.get(`/${slug}/feed.json`)).json()).items as { id: string; content_html: string; tags?: string[] }[];
+  const drops = async () => (await (await request.get(`/${slug}/feed.json`)).json()).items as { id: string; content_html: string; tags?: string[]; date_modified?: string }[];
 
   await signIn(browser, { sub: `sub-${slug}`, name: "Ada" });
   await test.step("strangers, and accounts from before the bot, are told to sign in", async () => {
@@ -53,8 +53,11 @@ test("posting from Telegram", async ({ browser, request }) => {
     expect((await edit("Coffee instead", at + 10)).status()).toBe(200);
     expect((await drops())[0].content_html).toContain("Coffee instead");
     await edit("Stale edit", at + 5);
-    await edit("No edit date");
+    expect((await edit("No edit date")).status()).toBe(200);
     expect((await drops())[0].content_html).toContain("Coffee instead");
+    const { date_modified } = (await drops())[0];
+    await edit("Coffee instead", at + 20);
+    expect((await drops())[0].date_modified).toBe(date_modified);
     expect((await drops())[0].tags ?? []).toEqual([]);
   });
 
@@ -63,6 +66,7 @@ test("posting from Telegram", async ({ browser, request }) => {
       { message: msg(20, "group talk", { chat: { id: -5, type: "supergroup" } }) },
       { channel_post: msg(21, "channel talk") },
       { edited_message: msg(22, "", { text: undefined, location: {} }) },
+      { message: msg(26, "no sender", { from: undefined }) },
       { edited_message: msg(999, "never sent", { edit_date: 2_000_000_000 }) },
       {},
     ];
