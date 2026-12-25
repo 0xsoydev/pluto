@@ -36,7 +36,7 @@ function clip(text: string, spans: Span[], from: number, to: number) {
   return spans
     .map((s) => {
       const span = { ...s, from: Math.max(s.from, from), to: Math.min(s.to, to) };
-      if (s.node === "code") return span;
+      if (s.node === "code" || s.node === "blockquote") return span;
       while (span.from < span.to && !text[span.from].trim()) span.from++;
       while (span.to > span.from && !text[span.to - 1].trim()) span.to--;
       return span;
@@ -87,7 +87,7 @@ const writer = unified().use(remarkGfm).use(remarkStringify);
 
 function address(e: Entity, part: string) {
   if (e.type === "email") return `mailto:${part}`;
-  return e.type === "url" ? (part.includes("://") ? part : `https://${part}`) : e.url;
+  return e.type === "url" ? (/^[a-z][a-z\d+.-]*:\/\//i.test(part) ? part : `https://${part}`) : e.url;
 }
 
 export function toMarkdown(text: string, entities: Entity[] = []) {

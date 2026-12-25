@@ -58,6 +58,10 @@ test.each<[string, string, [string, string, Partial<Entity>?][], string]>([
   ["code touching struck code", "ab c", [["a", "code"], ["b c", "strikethrough"], ["b", "code"]], "<p><code>a</code><del><code>b</code> c</del></p>"],
   ["bold starting with a line break", "a\nb", [["\nb", "bold"]], "<p>a<br>\n<strong>b</strong></p>"],
   ["shorter bold inside italic", "big deal", [["big", "bold"], ["big deal", "italic"]], "<p><em><strong>big</strong> deal</em></p>"],
+  ["indented code filling a quote", "  x = 1\n  y", [["  x = 1\n  y", "blockquote"], ["  x = 1\n  y", "pre"]], "<blockquote>\n<pre><code>  x = 1\n  y\n</code></pre>\n</blockquote>"],
+  ["expandable quote", "q", [["q", "expandable_blockquote"]], "<blockquote>\n<p>q</p>\n</blockquote>"],
+  ["address inside an address", "a.test/?u=https://b.test", [["a.test/?u=https://b.test", "url"]], '<p><a href="https://a.test/?u=https://b.test">a.test/?u=https://b.test</a></p>'],
+  ["email Markdown wouldn't spot", "me@localhost", [["me@localhost", "email"]], '<p><a href="mailto:me@localhost">me@localhost</a></p>'],
   ["touching strikethrough", "ab", [["a", "strikethrough"], ["b", "strikethrough"]], "<p><del>ab</del></p>"],
   ["unknown formatting is left as text", "hi @ada", [["@ada", "mention"]], "<p>hi @ada</p>"],
 ])("Telegram formatting: %s", (_, text, parts, expected) => {
