@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: PageProps<"/[slug]/d/[id]">):
   const v = await load(slug, id);
   if (!v) return { title: "Not found" };
   return {
-    title: `${v.drop.body.replace(/[#*_>`[\]()!]/g, "").slice(0, 60).trim()} | ${v.stream.title}`,
+    title: `${v.drop.body.replace(/\\([!-/:-@[-`{-~\n])/g, "$1").replace(/[#*_>`[\]()!]/g, "").slice(0, 60).trim()} | ${v.stream.title}`,
     robots: v.stream.visibility === "public" ? undefined : { index: false, follow: false },
   };
 }

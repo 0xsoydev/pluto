@@ -11,7 +11,8 @@
     "test": "bun test src",
     "e2e": "playwright test",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "drizzle-kit migrate"
+    "db:migrate": "drizzle-kit migrate",
+    "bot:connect": "bun scripts/connect-bot.ts"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.3",
@@ -37,6 +38,7 @@
     "remark-gfm": "^4.0.1",
     "remark-parse": "^11.0.0",
     "remark-rehype": "^11.1.2",
+    "remark-stringify": "^11.0.0",
     "unified": "^11.0.5"
   },
   "devDependencies": {
@@ -44,6 +46,7 @@
     "@tailwindcss/turbopack": "4.3.3",
     "@types/bun": "^1.4.5",
     "@types/css-tree": "^3.2.0",
+    "@types/mdast": "^4.0.4",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",

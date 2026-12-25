@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { index, integer, jsonb, pgEnum, pgTable, primaryKey, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { index, integer, jsonb, pgEnum, pgTable, primaryKey, text, timestamp, unique, uuid } from "drizzle-orm/pg-core";
 import { user } from "./auth-schema";
 import type { ThemeTokens } from "@/lib/theme";
 
@@ -44,10 +44,11 @@ export const drop = pgTable(
       .array()
       .notNull()
       .default(sql`'{}'::text[]`),
+    telegramMessageId: integer(),
     createdAt: timestamp({ withTimezone: true, precision: 3 }).notNull().defaultNow(),
     editedAt: timestamp({ withTimezone: true, precision: 3 }),
   },
-  (t) => [index().on(t.streamId, t.createdAt.desc(), t.id.desc())],
+  (t) => [index().on(t.streamId, t.createdAt.desc(), t.id.desc()), unique().on(t.streamId, t.telegramMessageId)],
 );
 
 export const follow = pgTable(

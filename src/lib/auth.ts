@@ -11,12 +11,12 @@ const { TELEGRAM_CLIENT_ID, TELEGRAM_CLIENT_SECRET, TELEGRAM_OIDC_URL = "https:/
 
 export const telegramReady = !!(TELEGRAM_CLIENT_ID && TELEGRAM_CLIENT_SECRET);
 
-type TelegramClaims = { sub?: string; name?: string; preferred_username?: string; picture?: string };
+type TelegramClaims = { sub?: string; id?: string | number; name?: string; preferred_username?: string; picture?: string };
 
 export const auth = betterAuth({
   appName: "pluto",
   database: drizzleAdapter(db, { provider: "pg", schema }),
-  user: { additionalFields: { username: { type: "string", required: false } } },
+  user: { additionalFields: { username: { type: "string", required: false }, telegramId: { type: "string", required: false, returned: false } } },
   account: { accountLinking: { enabled: false } },
   onAPIError: { errorURL: "/sign-in" },
   disabledPaths: ["/update-user", "/link-social"],
@@ -42,7 +42,7 @@ export const auth = betterAuth({
                 overrideUserInfo: true,
                 getUserInfo: async ({ idToken }) => {
                   if (!idToken) return null;
-                  const { sub, name, preferred_username, picture } = decodeJwt<TelegramClaims>(idToken);
+                  const { sub, id, name, preferred_username, picture } = decodeJwt<TelegramClaims>(idToken);
                   if (!sub) return null;
                   return {
                     id: sub,
@@ -52,9 +52,10 @@ export const auth = betterAuth({
                     email: `${sub}@telegram.placeholder.invalid`,
                     emailVerified: false,
                     username: preferred_username ?? null,
+                    telegramId: id ? String(id) : undefined,
                   };
                 },
-                mapProfileToUser: (p) => ({ username: p.username }),
+                mapProfileToUser: (p) => ({ username: p.username, telegramId: p.telegramId }),
               },
             ],
           }),
